@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Proposta para a Bullbox CT</title>
+<style>
+:root{--bg:#eef1f6;--c:#fff;--t:#172033;--m:#56617a;--a:#2446c7;--ok:#0d7a4f;--no:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111827;--c:#1d2638;--t:#eef1f8;--m:#a7b0c6;--a:#4a69d9;--ok:#1f8458;--no:#c2443d;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#111827;--c:#1d2638;--t:#eef1f8;--m:#a7b0c6;--a:#4a69d9;--ok:#1f8458;--no:#c2443d;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--t);font:16px system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:16px}
+h1{font-size:1.4rem}h2{font-size:1.05rem;margin-top:24px}
+nav{display:flex;gap:6px;overflow-x:auto}
+button,input,select,a.b{font:inherit;border:0;border-radius:10px;padding:11px 14px;background:var(--a);color:#fff;text-decoration:none;white-space:nowrap}
+input,select{background:var(--c);color:var(--t);border:1px solid var(--m);min-width:0;flex:1}
+nav button{background:var(--c);color:var(--t)}nav button[aria-current=page]{background:var(--a);color:#fff}
+form{display:flex;flex-wrap:wrap;gap:8px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.k{background:var(--c);border-radius:14px;padding:14px}.k b{display:block;font-size:1.5rem}
+small{color:var(--m)}
+.l{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #8884}
+.l small{display:block}
+#av{margin:16px 0;padding:28px 18px;border-radius:14px;background:var(--c);font-size:1.3rem;font-weight:600}
+#av.ok{background:var(--ok);color:#fff}#av.no{background:var(--no);color:#fff}
+#graf{display:flex;align-items:flex-end;gap:6px;height:130px}#graf div{flex:1;text-align:center;font-size:12px}#graf i{display:block;background:var(--a);border-radius:4px 4px 0 0}
+</style></head><body><main>
+<h1>Bullbox CT, Maria Paula</h1><small>Proposta de sistema de gestão (não oficial)</small>
+<nav></nav><section id="s" aria-live="polite"></section>
+<p><small>Demonstração com dados fictícios, salvos só neste aparelho.</small></p>
+</main>
+<script>
+const P={Mensal:100,Trimestral:90,Anual:80,TotalPass:0,Wellhub:0},H=[6,8,9,15,18,20];
+let D={al:[['Ana Souza',0,0,'Mensal'],['Bruno Lima',1,2,'Mensal'],['Carla Dias',0,18,'Trimestral'],['Diego Alves',1,25,'Mensal'],['Elaine Rocha',0,1,'TotalPass'],['Fábio Nunes',0,12,'Trimestral']].map(([n,v,d,p])=>({n,v,d,p,tel:'',in:''})),h:[14,7,11,5,23,12],log:[]};
+try{D=JSON.parse(localStorage.getItem('bull'))||D}catch(e){}
+const save=()=>{try{localStorage.setItem('bull',JSON.stringify(D))}catch(e){}};
+const $=s=>document.querySelector(s),R=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const soma=f=>D.al.filter(f).reduce((t,a)=>t+P[a.p],0);
+const zap=(a,msg)=>`<a class="b" target="_blank" rel="noopener" href="https://wa.me/${a.tel?'55'+a.tel.replace(/\D/g,''):''}?text=${encodeURIComponent('Oi, '+a.n.split(' ')[0]+'! '+msg)}">WhatsApp</a>`;
+const row=(a,info,ac='')=>`<div class="l"><span>${esc(a.n)}<small>${info}</small></span>${ac}</div>`;
+const k=(t,v)=>`<div class="k"><small>${t}</small><b>${v}</b></div>`;
+const list=(x,f)=>x.length?x.map(f).join(''):'<p>Nada por aqui.</p>';
+let tab='Painel',av=['','Digite o código do aluno'],q='',dia=(new Date().getDay()+6)%7,cod='',msg='';
+const DIAS=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'],MOD={C:'Cross',B:'Bullrox Hybrid',G:'Gym',L:'LPO',K:'Cross Kids',Y:'Bullrox Kids',A:'Aulão',X:'Aulão a combinar'};
+const GR={6:'CCBCC--',7:'CGLCCA-',8:'CCBCCA-',9:'CKBKCAX',15:'CCBCC--',16:'-KYK---',17:'CCBCC--',18:'CCBCC--',19:'CGBCC--',20:'CCLCC--',21:'-B-B---'};
+const V={
+Aulas(){D.ag=D.ag||{};return `<h2>Agendar aula</h2><nav>${DIAS.map((d,i)=>`<button data-dia="${i}" ${i==dia?'aria-current="page"':''}>${d}</button>`).join('')}</nav><form><input id="ca" inputmode="numeric" placeholder="Código do aluno" aria-label="Código do aluno" value="${esc(cod)}"></form><p>${esc(msg)}</p>${list(Object.keys(GR).filter(h=>GR[h][dia]!='-'),h=>{const r=D.ag[dia+'-'+h]||[];return `<div class="l"><span>${h}h, ${MOD[GR[h][dia]]}<small>${r.length} de 15 vagas${r.length?': '+r.map(i=>esc(D.al[i].n)).join(', '):''}</small></span><button data-ag="${h}">Reservar</button></div>`})}`},
+Painel(){const d=D.al.filter(a=>a.in);return `<div class="g">${k('Na academia agora',d.length)}${k('Alunos',D.al.length)}${k('Receita mensal prevista',R(soma(()=>1)))}${k('Em atraso',R(soma(a=>a.v)))}${k('Sumidos há 10+ dias',D.al.filter(a=>a.d>10).length)}${k('Valor em risco por mês',R(soma(a=>a.d>10)))}</div><h2>Últimos movimentos</h2>${list(D.log.slice(0,6),l=>`<div class="l">${esc(l)}</div>`)}`},
+Portaria(){return `<div id="av" class="${av[0]}">${esc(av[1])}</div><form id="f"><input name="c" inputmode="numeric" placeholder="Código do aluno" aria-label="Código do aluno" required><button>Registrar</button></form>`},
+Alunos(){return `<h2>Novo aluno</h2><form id="n"><input name="n" placeholder="Nome" aria-label="Nome" required><input name="t" type="tel" placeholder="WhatsApp com DDD" aria-label="WhatsApp com DDD"><select name="p" aria-label="Plano">${Object.keys(P).map(p=>`<option value="${p}">${p}${P[p]?', '+R(P[p])+'/mês':''}</option>`).join('')}</select><button>Cadastrar</button></form><h2>Lista</h2><form><input id="q" placeholder="Buscar por nome" aria-label="Buscar por nome" value="${esc(q)}"></form><div id="res">${V.res()}</div>`},
+res(){return D.al.map((a,i)=>a.n.toLowerCase().includes(q.toLowerCase())?row(a,`Código ${i+1}, ${a.p}, ${a.v?'vencido':'em dia'}`):'').join('')},
+Cobrança(){return `<h2>Mensalidades vencidas</h2>${list(D.al.filter(a=>a.v),a=>row(a,R(P[a.p]),zap(a,'Sua mensalidade está em aberto. Posso te ajudar a regularizar?')+` <button data-pg="${D.al.indexOf(a)}">Pago</button>`))}`},
+Retenção(){return `<h2>Chamar de volta</h2>${list(D.al.filter(a=>a.d>10),a=>row(a,a.d+' dias sem treinar',zap(a,'Sentimos sua falta na Bullbox. Bora voltar a treinar esta semana?')))}`},
+Horários(){const m=Math.max(...D.h,1);return `<h2>Entradas por faixa de horário (exemplo)</h2><div id="graf">${D.h.map((n,i)=>`<div>${n}<i style="height:${n/m*90}px"></i>${H[i]}h</div>`).join('')}</div><p>Pico às ${H[D.h.indexOf(m)]}h. Use para escalar professores e criar promoção nos horários vazios.</p>`}};
+function draw(){
+ $('nav').innerHTML=['Painel','Portaria','Aulas','Alunos','Cobrança','Retenção','Horários'].map(t=>`<button data-t="${t}" ${t==tab?'aria-current="page"':''}>${t}</button>`).join('');
+ $('#s').innerHTML=V[tab]();save()}
+document.onclick=e=>{const d=e.target.dataset;if(d.t){tab=d.t;draw()}if(d.dia){dia=+d.dia;msg='';draw()}if(d.ag){const i=cod.trim()-1,k=dia+'-'+d.ag,r=D.ag[k]||[];if(!D.al[i])msg='Digite um código válido';else if(r.includes(i))msg='Aluno já agendado';else if(r.length>=15)msg='Turma lotada';else{D.ag[k]=[...r,i];msg=D.al[i].n+' agendado às '+d.ag+'h'}draw()}if(d.pg){D.al[d.pg].v=0;draw()}};
+document.oninput=e=>{if(e.target.id=='ca')cod=e.target.value;if(e.target.id=='q'){q=e.target.value;$('#res').innerHTML=V.res()}};
+document.onsubmit=e=>{e.preventDefault();const f=e.target;
+ if(f.id=='n'){D.al.push({n:f.n.value.trim(),tel:f.t.value,p:f.p.value,v:0,d:0,in:''});draw()}
+ if(f.id=='f'){const a=D.al[f.c.value.trim()-1];
+  if(!a)av=['no','Código não encontrado'];
+  else{const now=new Date(),h=now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),s=!!a.in;
+   a.in=s?'':h;a.d=0;
+   if(!s)D.h[Math.max(0,H.filter(x=>x<=now.getHours()).length-1)]++;
+   const t=(s?'Saída: ':'Entrada: ')+a.n+' às '+h;D.log.unshift(t);
+   av=a.v&&!s?['no',t+'. Mensalidade vencida, passe na recepção.']:['ok',t]}
+  draw();$('#f input').focus()}};
+draw();
+</script></body></html>
